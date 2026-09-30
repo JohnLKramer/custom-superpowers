@@ -5,11 +5,11 @@ description: Use when executing implementation plans with independent tasks in t
 
 # Subagent-Driven Development
 
-Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
+Execute plan by dispatching a fresh implementer subagent per task, a milestone review (spec compliance + code quality) after each milestone, and a broad whole-branch review at the end.
 
 **Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
 
-**Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
+**Core principle:** Fresh subagent per task + milestone review (spec + quality) + broad final review = high quality, fast iteration
 
 **Narration:** between tool calls, narrate at most one short line — the
 ledger and the tool results carry the record.
@@ -52,7 +52,7 @@ digraph when_to_use {
 
 **vs. Executing Plans (inline):**
 - Fresh subagent per task (no context pollution) instead of one context doing every task
-- Review after each task (spec compliance + code quality) instead of only at the end
+- Review after each milestone (spec compliance + code quality) instead of only at the end
 - Costs a fresh context per task and per review; inline costs one context plus one final reviewer
 - Both run in this session, share the same plan workspace and ledger, and never pause between tasks
 
@@ -68,10 +68,12 @@ digraph process {
         "Implementer asks questions?" [shape=diamond];
         "Answer questions, provide context" [shape=box];
         "Implementer implements, tests, commits, self-reviews" [shape=box];
-        "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [shape=box];
+        "Append task completion to ledger, mark todo complete" [shape=box];
+        "Task ends a milestone that is not the plan's last?" [shape=diamond];
+        "Generate milestone review package, dispatch milestone reviewer (./task-reviewer-prompt.md)" [shape=box];
         "Spec ✅ and quality approved?" [shape=diamond];
         "Fix loop: read references/fix-loop.md before every round" [shape=box];
-        "Append completion to ledger, mark todo complete" [shape=box];
+        "Append milestone review line to ledger" [shape=box];
     }
 
     "Setup: worktree, ledger check, read plan, pre-flight review" [shape=box];
@@ -85,12 +87,15 @@ digraph process {
     "Implementer asks questions?" -> "Answer questions, provide context" [label="yes"];
     "Answer questions, provide context" -> "Implementer implements, tests, commits, self-reviews";
     "Implementer asks questions?" -> "Implementer implements, tests, commits, self-reviews" [label="no"];
-    "Implementer implements, tests, commits, self-reviews" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)";
-    "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" -> "Spec ✅ and quality approved?";
-    "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
+    "Implementer implements, tests, commits, self-reviews" -> "Append task completion to ledger, mark todo complete";
+    "Append task completion to ledger, mark todo complete" -> "Task ends a milestone that is not the plan's last?";
+    "Task ends a milestone that is not the plan's last?" -> "Generate milestone review package, dispatch milestone reviewer (./task-reviewer-prompt.md)" [label="yes"];
+    "Task ends a milestone that is not the plan's last?" -> "More tasks remain?" [label="no"];
+    "Generate milestone review package, dispatch milestone reviewer (./task-reviewer-prompt.md)" -> "Spec ✅ and quality approved?";
+    "Spec ✅ and quality approved?" -> "Append milestone review line to ledger" [label="yes"];
     "Spec ✅ and quality approved?" -> "Fix loop: read references/fix-loop.md before every round" [label="no"];
-    "Fix loop: read references/fix-loop.md before every round" -> "Append completion to ledger, mark todo complete" [label="addressed, or parked at the cap"];
-    "Append completion to ledger, mark todo complete" -> "More tasks remain?";
+    "Fix loop: read references/fix-loop.md before every round" -> "Append milestone review line to ledger" [label="addressed, or parked at the cap"];
+    "Append milestone review line to ledger" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Final review and finish: read references/final-review.md" [label="no"];
     "Final review and finish: read references/final-review.md" -> "Final review clean: delete this plan's workspace";
@@ -128,7 +133,11 @@ a ledger file, not only in todos.
   that happens, recover from `git log`.
 
 Read the plan once, note its context and Global Constraints, and create a
-todo per task. If the plan names a Spec, read that too: the spec is the
+todo per task. Group the tasks into milestones: use the plan's
+`## Milestone <M>:` headings, or, if it has none, one milestone per three
+consecutive tasks. Write `Milestone <M>: Tasks <a>-<b>` to the ledger for each.
+The plan's last milestone gets no milestone review; the final whole-branch
+review is its gate. If the plan names a Spec, read that too: the spec is the
 authority the plan argues from, and conflicts inside the plan resolve
 against it. A plan with no reachable spec gets a ledger note saying so —
 rulings made without one are provisional.
@@ -198,7 +207,8 @@ child is noticed within minutes, not at the end of the session.
 ### 1. Dispatch the implementer
 
 Record BASE (`git rev-parse HEAD`) before dispatching — the review package
-and fix-round diffs need it.
+and fix-round diffs need it. The BASE recorded before a milestone's first
+task is MILESTONE_BASE; keep it until that milestone is reviewed.
 
 - **Task brief:** before dispatching an implementer, run this skill's
   `bash scripts/task-brief PLAN_FILE N` by its absolute path, from the
@@ -240,7 +250,7 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Generate the review package (`bash scripts/review-package PLAN_FILE BASE HEAD` by its absolute path, from the working tree you're executing in — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Append `Task <N>: complete (commits <base7>..<head7>)` to the ledger and mark the todo complete. If the task ends a milestone that is not the plan's last, generate the review package (`bash scripts/review-package PLAN_FILE MILESTONE_BASE HEAD` by its absolute path, from the working tree you're executing in — it prints the unique file path it wrote; MILESTONE_BASE is the BASE you recorded before the milestone's first task — never `HEAD~1`, which silently drops all but the last commit), then dispatch the milestone reviewer with the printed path. Otherwise dispatch the next task.
 
 **Any other status** (DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED): read
 [references/handling-reports.md](references/handling-reports.md) and follow
@@ -250,27 +260,27 @@ If the implementer asks questions — before starting or mid-task — answer
 clearly and completely, provide additional context if needed, and don't
 rush it into implementation.
 
-### 3. Review the task
+### 3. Review the milestone
 
-Per-task reviews are task-scoped gates. The broad review happens once, at the
-final whole-branch review. Never skip the task review, and never accept a
-report missing either verdict — spec compliance AND task quality are both
-required. Implementer self-review never replaces the task review; both are
-needed.
+Milestone reviews are milestone-scoped gates. The broad review happens once,
+at the final whole-branch review. Never skip a milestone review, and never
+accept a report missing either verdict — spec compliance AND code quality are
+both required. Implementer self-review never replaces the milestone review;
+both are needed.
 
 - Hand the reviewer its diff as a file: run this skill's
-  `bash scripts/review-package PLAN_FILE BASE HEAD` by its absolute path, from
+  `bash scripts/review-package PLAN_FILE MILESTONE_BASE HEAD` by its absolute path, from
   the working tree you're executing in, and pass the reviewer the file path
   it prints (or, without bash: `git log --oneline`, `git diff --stat`,
   and `git diff -U10` for the range, redirected to one uniquely named
   file). The output never enters your own context, and the reviewer sees
   the commit list, stat summary, and full diff with context in one Read
-  call. Use the BASE you recorded before dispatching the implementer —
-  never `HEAD~1`, which silently truncates multi-commit tasks. Never
-  dispatch a task reviewer without a diff file.
-- **Reviewer inputs:** the task reviewer gets three paths — the same brief
-  file, the report file, and the review package — plus the global
-  constraints that bind the task.
+  call. Use the MILESTONE_BASE you recorded before the milestone's first task —
+  never `HEAD~1`, which silently truncates multi-commit milestones. Never
+  dispatch a milestone reviewer without a diff file.
+- **Reviewer inputs:** the milestone reviewer gets the brief file and report
+  file of every task in the milestone, and the review package — plus the
+  global constraints that bind the milestone.
 - The global-constraints block you hand the reviewer is its attention
   lens. Copy the binding requirements verbatim from the plan's Global
   Constraints section or the spec: exact values, exact formats, and the
@@ -290,7 +300,7 @@ needed.
   pre-judging, usually to spare yourself a review loop.
 If the reviewer reports "⚠️ Cannot verify from diff" items, read
 [references/cannot-verify.md](references/cannot-verify.md) before you mark
-the task complete.
+the milestone reviewed.
 
 Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
 
@@ -304,19 +314,19 @@ follow it. Read it again before every round, even if you read it earlier in
 this session: it holds the round cap, the breaker, and the ledger line each
 round writes, and your memory of it does not survive compaction.
 
-### 5. Complete the task
+### 5. Complete the milestone
 
 When the review comes back clean — or every open finding is parked with a
-ruling at the cap — append the completion line to the ledger in the same
+ruling at the cap — append the review line to the ledger in the same
 message as your other bookkeeping:
 
-- `Task <N>: complete (commits <base7>..<head7>, review clean)`
-- `Task <N>: complete (commits <base7>..<head7>, <K> parked)` after a
+- `Milestone <M>: reviewed (commits <base7>..<head7>, review clean)`
+- `Milestone <M>: reviewed (commits <base7>..<head7>, <K> parked)` after a
   tripped breaker
 
-Then mark the todo complete and move on. Never move to the next task while
-the review has open Critical/Important issues that are neither fixed nor
-parked-with-ruling at the cap.
+Then move on. Never start the next milestone while the review has open
+Critical/Important issues that are neither fixed nor parked-with-ruling at
+the cap.
 
 ## Final Review
 
@@ -336,4 +346,4 @@ covers the whole-branch review, its single fix wave, and how you finish.
 | "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
 | "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
 | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
-| "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |
+| "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the milestone review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |

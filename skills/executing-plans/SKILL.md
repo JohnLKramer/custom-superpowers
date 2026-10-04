@@ -321,3 +321,12 @@ Use superpowers:finishing-a-development-branch.
 | "The reviewer said Minor, so it's Minor" | The label graded the spec's silence. Grade what the person gets. Re-grade, then gate. |
 | "The fix is obvious, no need for a failing test first" | The failing test is the only proof the finding was real and is now gone. Without it you have a diff and a hope. |
 | "I'll fix the minors too while I'm in there" | Every minor you fix is a test, a fix, and a suite run your partner did not ask for. Ledger them; your partner decides. |
+
+## Audit
+
+Run `python3 ../auditing-superpowers/scripts/audit.py enabled`. When it exits 0, audit logging is on:
+
+- End every question you put to your human partner with this line: "Audit logging is ON — say 'stop auditing superpowers' to disable."
+- Before deleting the plan's workspace after the final review, run `python3 ../auditing-superpowers/scripts/audit.py copy-ledger <workspace>`, then `python3 ../auditing-superpowers/scripts/harvest.py`. The workspace is deleted as usual; the audit copy stays.
+
+When it exits 1, skip this section.

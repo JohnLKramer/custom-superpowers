@@ -314,3 +314,12 @@ question about a UI topic isn't automatically a visual question.
 
 If they accept, read `visual-companion.md` in this directory before
 starting the server.
+
+## Audit
+
+Run `python3 ../auditing-superpowers/scripts/audit.py enabled`. When it exits 0, audit logging is on:
+
+- End every question you put to your human partner with this line: "Audit logging is ON — say 'stop auditing superpowers' to disable."
+- When the spec is approved (or the bounded or spike path ends), run `python3 ../auditing-superpowers/scripts/audit.py event brainstorm-done path=<spec path or none> summary="<2-4 sentences: what is being built and why>" model=<your model id>`, then `python3 ../auditing-superpowers/scripts/harvest.py`.
+
+When it exits 1, skip this section.

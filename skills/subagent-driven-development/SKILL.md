@@ -133,11 +133,10 @@ a ledger file, not only in todos.
   that happens, recover from `git log`.
 
 Read the plan once, note its context and Global Constraints, and create a
-todo per task. Group the tasks into milestones: use the plan's
-`## Milestone <M>:` headings, or, if it has none, one milestone per three
-consecutive tasks. Write `Milestone <M>: Tasks <a>-<b>` to the ledger for each.
-The plan's last milestone gets no milestone review; the final whole-branch
-review is its gate. If the plan names a Spec, read that too: the spec is the
+todo per task. Group tasks into milestones by the plan's `## Milestone <M>:`
+headings (none: three consecutive tasks each) and ledger each as
+`Milestone <M>: Tasks <a>-<b>`. The last milestone gets no milestone review;
+the final review is its gate. If the plan names a Spec, read that too: the spec is the
 authority the plan argues from, and conflicts inside the plan resolve
 against it. A plan with no reachable spec gets a ledger note saying so —
 rulings made without one are provisional.
@@ -207,8 +206,8 @@ child is noticed within minutes, not at the end of the session.
 ### 1. Dispatch the implementer
 
 Record BASE (`git rev-parse HEAD`) before dispatching — the review package
-and fix-round diffs need it. The BASE recorded before a milestone's first
-task is MILESTONE_BASE; keep it until that milestone is reviewed.
+and fix-round diffs need it. The BASE before a milestone's first task is its
+MILESTONE_BASE; keep it until the milestone is reviewed.
 
 - **Task brief:** before dispatching an implementer, run this skill's
   `bash scripts/task-brief PLAN_FILE N` by its absolute path, from the
@@ -250,7 +249,7 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Append `Task <N>: complete (commits <base7>..<head7>)` to the ledger and mark the todo complete. If the task ends a milestone that is not the plan's last, generate the review package (`bash scripts/review-package PLAN_FILE MILESTONE_BASE HEAD` by its absolute path, from the working tree you're executing in — it prints the unique file path it wrote; MILESTONE_BASE is the BASE you recorded before the milestone's first task — never `HEAD~1`, which silently drops all but the last commit), then dispatch the milestone reviewer with the printed path. Otherwise dispatch the next task.
+**DONE:** Append `Task <N>: complete (commits <base7>..<head7>)` to the ledger and mark the todo complete. If the task ends a milestone that is not the plan's last, generate the review package (`bash scripts/review-package PLAN_FILE MILESTONE_BASE HEAD` by its absolute path, from the working tree you're executing in — it prints the unique file path it wrote; never `HEAD~1`, which silently drops commits), then dispatch the milestone reviewer with the printed path. Otherwise dispatch the next task.
 
 **Any other status** (DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED): read
 [references/handling-reports.md](references/handling-reports.md) and follow
@@ -265,8 +264,7 @@ rush it into implementation.
 Milestone reviews are milestone-scoped gates. The broad review happens once,
 at the final whole-branch review. Never skip a milestone review, and never
 accept a report missing either verdict — spec compliance AND code quality are
-both required. Implementer self-review never replaces the milestone review;
-both are needed.
+both required. Implementer self-review never replaces it.
 
 - Hand the reviewer its diff as a file: run this skill's
   `bash scripts/review-package PLAN_FILE MILESTONE_BASE HEAD` by its absolute path, from
@@ -281,23 +279,9 @@ both are needed.
 - **Reviewer inputs:** the milestone reviewer gets the brief file and report
   file of every task in the milestone, and the review package — plus the
   global constraints that bind the milestone.
-- The global-constraints block you hand the reviewer is its attention
-  lens. Copy the binding requirements verbatim from the plan's Global
-  Constraints section or the spec: exact values, exact formats, and the
-  stated relationships between components ("same layout as X", "matches
-  Y"). The reviewer's template already carries the process rules (YAGNI,
-  test hygiene, review method) — the constraints block is for what THIS
-  project's spec demands.
-- Do not add open-ended directives like "check all uses" or "run race tests
-  if useful" without a concrete, task-specific reason
-- Do not ask a reviewer to re-run tests the implementer already ran on the
-  same code — the implementer's report carries the test evidence
-- Do not pre-judge findings for the reviewer — never instruct a reviewer to
-  ignore or not flag a specific issue. If you believe a finding would be a
-  false positive, let the reviewer raise it and adjudicate it in the review
-  loop. If the prompt you are writing contains "do not flag," "don't treat X
-  as a defect," "at most Minor," or "the plan chose" — stop: you are
-  pre-judging, usually to spare yourself a review loop.
+- Before composing the reviewer's dispatch prompt, read
+  [references/reviewer-dispatch.md](references/reviewer-dispatch.md): it covers
+  the global-constraints block and what a dispatch prompt must not say.
 If the reviewer reports "⚠️ Cannot verify from diff" items, read
 [references/cannot-verify.md](references/cannot-verify.md) before you mark
 the milestone reviewed.
@@ -324,9 +308,8 @@ message as your other bookkeeping:
 - `Milestone <M>: reviewed (commits <base7>..<head7>, <K> parked)` after a
   tripped breaker
 
-Then move on. Never start the next milestone while the review has open
-Critical/Important issues that are neither fixed nor parked-with-ruling at
-the cap.
+Never start the next milestone while the review has open Critical/Important
+issues that are neither fixed nor parked-with-ruling at the cap.
 
 ## Final Review
 
@@ -350,12 +333,6 @@ covers the whole-branch review, its single fix wave, and how you finish.
 
 ## Audit
 
-Run `python3 ../auditing-superpowers/scripts/audit.py enabled`. When it exits 0, audit logging is on:
-
-- End every question you put to your human partner with this line: "Audit logging is ON — say 'stop auditing superpowers' to disable."
-- After each dispatch returns, run `python3 ../auditing-superpowers/scripts/audit.py event dispatch role=<implementer|milestone-reviewer|re-review|final-review|fix> milestone=<M> task=<N> round=<R> model=<the model you passed> agent_id=<id from the result, when shown> brief_bytes=<wc -c of the brief> diff_bytes=<wc -c of the review package, for review dispatches> outcome=<ok|findings|blocked>`.
-- After each review verdict, run `python3 ../auditing-superpowers/scripts/audit.py event review role=<role> milestone=<M> round=<R> critical=<n> important=<n> minor=<n>`.
-- At each milestone end, run `python3 ../auditing-superpowers/scripts/harvest.py`.
-- Before deleting the plan's workspace after the final review, run `python3 ../auditing-superpowers/scripts/audit.py copy-ledger <workspace>`, then `python3 ../auditing-superpowers/scripts/harvest.py`. The workspace is deleted as usual; the audit copy stays.
-
-When it exits 1, skip this section.
+Run `python3 ../auditing-superpowers/scripts/audit.py enabled`. When it
+exits 0, audit logging is on: read [references/audit.md](references/audit.md)
+and follow it at each point it names. When it exits 1, skip this.

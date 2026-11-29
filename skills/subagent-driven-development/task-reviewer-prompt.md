@@ -23,7 +23,7 @@ Subagent (general-purpose):
 
     Read every task brief — check each task against its own: [BRIEF_FILES]
 
-    Global constraints from the spec/design that bind this task:
+    Global constraints from the spec/design that bind this milestone:
     [GLOBAL_CONSTRAINTS]
 
     ## What the Implementer Claims They Built
@@ -191,7 +191,8 @@ Subagent (general-purpose):
 **Placeholders:**
 - `[MODEL]` — REQUIRED: reviewer model per SKILL.md Model Selection
 - `[BRIEF_FILES]` — REQUIRED: the brief file of every task in the milestone
-  (`bash scripts/task-brief PLAN N` prints each path; same files the
+  (`bash scripts/task-brief PLAN N`, run by its absolute path, from the
+  working tree you're executing in, prints each path; same files the
   implementers worked from)
 - `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
   the plan's Global Constraints section or the spec: exact values, formats,
@@ -202,7 +203,8 @@ Subagent (general-purpose):
 - `[BASE_SHA]` — MILESTONE_BASE, the commit before the milestone's first task
 - `[HEAD_SHA]` — current commit
 - `[DIFF_FILE]` — REQUIRED: the path the controller wrote the review
-  package to (`bash scripts/review-package PLAN_FILE BASE HEAD` prints the unique
+  package to (`bash scripts/review-package PLAN_FILE BASE HEAD`, run by its
+  absolute path, from the working tree you're executing in, prints the unique
   path it wrote; the package never enters the controller's context)
 
 **Reviewer returns:** Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues

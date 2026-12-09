@@ -381,15 +381,15 @@ Deploying untested skills = deploying untested code. It's a violation of quality
 - [ ] No narrative storytelling
 - [ ] Supporting files only for tools or heavy reference
 
-**Deployment:**
-- [ ] Commit skill to git and push to your fork (if configured)
-- [ ] Consider contributing back via PR (if broadly useful)
-
-**Token-waste audit (final step):**
+**Token-waste audit (before deploying):**
 - [ ] If `auditing-skill-token-waste` (or a similar skill that audits skills for token waste) is in your skill list, invoke it on the skill you just wrote or edited, scoped to that skill
 - [ ] Evaluate the audit's findings yourself. Fix the ones that hold up, using the audit's own fix path or another skill that fits, such as `writing-skills` itself for wording changes
 - [ ] Re-run the tests from the GREEN phase after any fix that changes behavior-shaping wording
 - [ ] If no such skill is available, skip this step and say so in your report
+
+**Deployment:**
+- [ ] Commit skill to git and push to your fork (if configured)
+- [ ] Consider contributing back via PR (if broadly useful)
 
 ## Discovery Workflow
 

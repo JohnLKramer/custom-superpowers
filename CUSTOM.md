@@ -92,8 +92,8 @@ When `brainstorming` sketches named choices for a decision, it now also tells th
 
 The change is one added clause in the "Get them describing" paragraph of `skills/brainstorming/SKILL.md`. It leaves the open-questions-first rule alone. See `docs/overlay/brainstorming-something-else.md` for how to reapply it after an upstream update.
 
-### 2026-12-09 — Token-waste audit as the last writing-skills step
+### 2026-12-09 — Token-waste audit before deploying a skill
 
-`writing-skills` now ends its Skill Creation Checklist with a token-waste audit. If `auditing-skill-token-waste` (or a similar skill) is in the skill list, the agent invokes it on the skill it just wrote or edited, judges the findings itself, and fixes the ones that hold up. If no such skill exists, the agent skips the step and says so.
+`writing-skills` now has a token-waste audit group in its Skill Creation Checklist, between Quality Checks and Deployment, so the audit runs before the skill is committed. If `auditing-skill-token-waste` (or a similar skill) is in the skill list, the agent invokes it on the skill it just wrote or edited, judges the findings itself, and fixes the ones that hold up. If no such skill exists, the agent skips the step and says so.
 
-The change is one added checklist group at the end of `skills/writing-skills/SKILL.md`. It adds about 90 words to the skill. It was not run through the pressure-test cycle that the skill itself requires; treat it as untested wording.
+The change is one added checklist group in `skills/writing-skills/SKILL.md`, about 90 words. A 10-agent micro-test (5 no-guidance control, 5 with the step) ran against it; see the PR description for the results and what they do and do not show.

@@ -115,7 +115,8 @@ the rest.
 questions, with no example answers attached. Their own words carry
 intent that your options can't. Once you know why, when a decision has
 choices you can name, sketch each concretely, with what it trades off
-and which you'd pick. When they say "just guess" or "what do you think?",
+and which you'd pick, and add a "something else" option so they can
+answer outside your list. When they say "just guess" or "what do you think?",
 propose something concrete.
 
 **How it gets made.** Every project rests on choices about medium, tools,

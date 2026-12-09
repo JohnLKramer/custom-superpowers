@@ -52,7 +52,7 @@ You MUST complete each phase before proceeding to the next.
 1. **Read Error Messages Carefully**
    - Don't skip past errors or warnings
    - They often contain the exact solution
-   - Read stack traces completely
+   - Read stack traces completely (send the failing run to `/tmp/repro.log 2>&1`; read `tail -n 60` and `grep -n -m5 -i 'error\|exception'`)
    - Note line numbers, file paths, error codes
 
 2. **Reproduce Consistently**
@@ -63,7 +63,7 @@ You MUST complete each phase before proceeding to the next.
 
 3. **Check Recent Changes**
    - What changed that could cause this?
-   - Git diff, recent commits
+   - Git diff, recent commits (`git log -n 10 --stat`, `git diff --stat`, then per-path diff)
    - New dependencies, config changes
    - Environmental differences
 

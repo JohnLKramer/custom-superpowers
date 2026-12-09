@@ -17,7 +17,7 @@ You write test cases (pressure scenarios with subagents), watch them fail (basel
 
 **REQUIRED BACKGROUND:** You MUST understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill adapts TDD to documentation.
 
-**Official guidance:** For Anthropic's official skill authoring best practices, see references/anthropic-best-practices.md. This document provides additional patterns and guidelines that complement the TDD-focused approach in this skill.
+**Official guidance:** For Anthropic's official skill authoring best practices, see references/anthropic-best-practices.md (about 1,150 lines; do not read it whole). Find a section with `grep -n '^##\{1,2\} ' references/anthropic-best-practices.md | head -40`, then read only that range with `sed -n '<start>,<end>p'`. Sections most often needed: "Concise is key", "Writing effective descriptions", "Progressive disclosure patterns", "Content guidelines". This document provides additional patterns and guidelines that complement the TDD-focused approach in this skill.
 
 ## What is a Skill?
 

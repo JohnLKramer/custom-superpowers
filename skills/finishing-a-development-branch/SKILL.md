@@ -13,9 +13,13 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## Step 1: Verify Tests
 
-Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
+Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`), sending output to a file and reading only the tail:
 
-**If tests fail**, report the failures and stop — the menu comes after a green suite:
+```bash
+<test command> > /tmp/finish-tests.log 2>&1; echo "exit=$?"; tail -n 40 /tmp/finish-tests.log
+```
+
+**If tests fail**, report the failures and stop — the menu comes after a green suite. Use `grep -nE 'FAIL|Error|error' /tmp/finish-tests.log | head -20` to find them:
 
 ```
 Tests failing (<N> failures). Must fix before completing:
@@ -93,10 +97,10 @@ cd "$MAIN_ROOT"
 # Merge first — verify success before removing anything
 git checkout <base-branch>
 git pull
-git merge <feature-branch>
+git merge --no-stat <feature-branch>
 
 # Verify tests on merged result
-<test command>
+<test command> > /tmp/finish-merged-tests.log 2>&1; echo "exit=$?"; tail -n 40 /tmp/finish-merged-tests.log
 ```
 
 If tests fail on the merged result: stop, leave the worktree and branch in
@@ -187,7 +191,7 @@ Copy them back into the main workspace as plain files — do **not** `git
 add` them, since they are intentionally not part of the commit history:
 
 ```bash
-git -C "$WORKTREE_PATH" status --porcelain -uall
+git -C "$WORKTREE_PATH" status --porcelain -uall | head -n 50
 ```
 
 For each untracked/modified path listed, copy it into the same relative

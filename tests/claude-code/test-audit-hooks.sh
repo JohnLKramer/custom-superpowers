@@ -15,14 +15,17 @@ COND='python3 ../auditing-superpowers/scripts/audit.py enabled'
 
 # has SKILL STRING DESCRIPTION
 has() {
-    if grep -qF -- "$2" "$REPO_ROOT/skills/$1/SKILL.md"; then pass "$1: $3"; else fail "$1: $3"; fi
+    # A skill may keep its audit steps in references/audit.md to stay under the SKILL.md size limit.
+    local files=("$REPO_ROOT/skills/$1/SKILL.md")
+    [[ -f "$REPO_ROOT/skills/$1/references/audit.md" ]] && files+=("$REPO_ROOT/skills/$1/references/audit.md")
+    if grep -qF -- "$2" "${files[@]}"; then pass "$1: $3"; else fail "$1: $3"; fi
 }
 
 for skill in brainstorming writing-plans subagent-driven-development executing-plans; do
     has "$skill" "## Audit" "has an Audit section"
     has "$skill" "$COND" "audit section is conditional on the marker"
     has "$skill" "$REMINDER" "carries the user-question reminder"
-    has "$skill" "python3 ../auditing-superpowers/scripts/harvest.py" "runs harvest"
+    has "$skill" "auditing-superpowers/scripts/harvest.py" "runs harvest"
 done
 has brainstorming "audit.py event brainstorm-done" "logs brainstorm-done"
 has writing-plans "audit.py event plan-written" "logs plan-written"

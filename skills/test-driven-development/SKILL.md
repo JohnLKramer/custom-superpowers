@@ -115,7 +115,7 @@ Vague name, tests mock not code
 **MANDATORY. Never skip.**
 
 ```bash
-npm test path/to/test.test.ts
+npm test path/to/test.test.ts > /tmp/tdd-test.log 2>&1; echo "exit=$?"; tail -n 30 /tmp/tdd-test.log
 ```
 
 Confirm:
@@ -170,7 +170,7 @@ Don't add features, refactor other code, or "improve" beyond the test.
 **MANDATORY.**
 
 ```bash
-npm test path/to/test.test.ts
+npm test path/to/test.test.ts > /tmp/tdd-test.log 2>&1; echo "exit=$?"; tail -n 30 /tmp/tdd-test.log
 ```
 
 Confirm:
@@ -186,7 +186,8 @@ Confirm:
 green run of the test you wrote is not a green suite. Before you call
 the change done, run the project's test command (bare `pytest`,
 `npm test`, `cargo test` — whatever the repo uses) even when your task
-named only one test file. A scope statement in your task bounds the
+named only one test file. Send its output to a file and read the tail
+(`> /tmp/tdd-suite.log 2>&1; tail -n 40 /tmp/tdd-suite.log`). A scope statement in your task bounds the
 deliverable, not your verification. Any failure that run shows —
 including one you didn't cause — goes in your report by name; a red
 test you watched scroll past and didn't mention is a report falsified

@@ -103,19 +103,21 @@ cd "$path"
 
 Auto-detect and run appropriate setup:
 
+Send setup output to a file and read only the tail (`; echo "exit=$?"; tail -n 20 /tmp/worktree-setup.log`):
+
 ```bash
 # Node.js
-if [ -f package.json ]; then npm install; fi
+if [ -f package.json ]; then npm install > /tmp/worktree-setup.log 2>&1; fi
 
 # Rust
-if [ -f Cargo.toml ]; then cargo build; fi
+if [ -f Cargo.toml ]; then cargo build > /tmp/worktree-setup.log 2>&1; fi
 
 # Python
-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
+if [ -f requirements.txt ]; then pip install -r requirements.txt > /tmp/worktree-setup.log 2>&1; fi
+if [ -f pyproject.toml ]; then poetry install > /tmp/worktree-setup.log 2>&1; fi
 
 # Go
-if [ -f go.mod ]; then go mod download; fi
+if [ -f go.mod ]; then go mod download > /tmp/worktree-setup.log 2>&1; fi
 ```
 
 ## Step 3: Verify Clean Baseline
@@ -124,7 +126,7 @@ Run tests to ensure workspace starts clean:
 
 ```bash
 # Use project-appropriate command
-npm test / cargo test / pytest / go test ./...
+npm test / cargo test / pytest / go test ./... > /tmp/worktree-baseline.log 2>&1; echo "exit=$?"; tail -n 30 /tmp/worktree-baseline.log
 ```
 
 **If tests fail:** Report failures, ask whether to proceed or investigate.

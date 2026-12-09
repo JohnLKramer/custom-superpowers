@@ -91,3 +91,9 @@ The change reaches `writing-skills`, `finishing-a-development-branch`, `using-gi
 When `brainstorming` sketches named choices for a decision, it now also tells the agent to include a "something else" option, so your human partner can answer outside the choices it listed. This replaces the 2026-10-17 version of this change, which added a bullet about multiple choice questions that the upstream 7.0 rewrite of brainstorming removed.
 
 The change is one added clause in the "Get them describing" paragraph of `skills/brainstorming/SKILL.md`. It leaves the open-questions-first rule alone. See `docs/overlay/brainstorming-something-else.md` for how to reapply it after an upstream update.
+
+### 2026-12-09 — Token-waste audit as the last writing-skills step
+
+`writing-skills` now ends its Skill Creation Checklist with a token-waste audit. If `auditing-skill-token-waste` (or a similar skill) is in the skill list, the agent invokes it on the skill it just wrote or edited, judges the findings itself, and fixes the ones that hold up. If no such skill exists, the agent skips the step and says so.
+
+The change is one added checklist group at the end of `skills/writing-skills/SKILL.md`. It adds about 90 words to the skill. It was not run through the pressure-test cycle that the skill itself requires; treat it as untested wording.

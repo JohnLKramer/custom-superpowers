@@ -72,3 +72,17 @@ under `## Customizations` are now dated.
 
 This is a purely additive new file, so no `docs/overlay/` rebase-reapply doc
 is needed.
+
+### 2026-12-09 — Bound test, install and diff output
+
+Skills that tell the model to run a full test suite, an installer, or an unbounded `git diff`/`git log` now redirect the output to a `/tmp` file and read only the tail, or add a bound to the command. `writing-skills` no longer sends the model to the whole 1,150-line `anthropic-best-practices.md`; it says to grep the headings and read one section.
+
+This adds about 240 words to the nine edited skill files (about 2%), so it does not shrink what loads on trigger. The savings come at run time: test, install and diff output stays out of context, and a `writing-skills` session avoids reading about 7,000 words (roughly 9,000 tokens) it does not need.
+
+The change reaches `writing-skills`, `finishing-a-development-branch`, `using-git-worktrees`, `test-driven-development`, `verification-before-completion`, `dispatching-parallel-agents`, `systematic-debugging`, `receiving-code-review` and `subagent-driven-development/implementer-prompt.md`. `docs/overlay/token-output-bounds.md` has the file-by-file mapping.
+
+### 2026-12-09 — Brainstorming offers "something else" with named choices
+
+When `brainstorming` sketches named choices for a decision, it now also tells the agent to include a "something else" option, so your human partner can answer outside the choices it listed. This replaces the 2026-10-17 version of this change, which added a bullet about multiple choice questions that the upstream 7.0 rewrite of brainstorming removed.
+
+The change is one added clause in the "Get them describing" paragraph of `skills/brainstorming/SKILL.md`. It leaves the open-questions-first rule alone. See `docs/overlay/brainstorming-something-else.md` for how to reapply it after an upstream update.

@@ -97,3 +97,9 @@ The change is one added clause in the "Get them describing" paragraph of `skills
 `writing-skills` now has a token-waste audit group in its Skill Creation Checklist, between Quality Checks and Deployment, so the audit runs before the skill is committed. If `auditing-skill-token-waste` (or a similar skill) is in the skill list, the agent invokes it on the skill it just wrote or edited, judges the findings itself, and fixes the ones that hold up. If no such skill exists, the agent skips the step and says so.
 
 The change is one added checklist group in `skills/writing-skills/SKILL.md`, about 90 words. A 10-agent micro-test (5 no-guidance control, 5 with the step) ran against it; see the PR description for the results and what they do and do not show.
+
+### 2026-12-19 — lean-worker agent for subagent-driven-development
+
+Adds `agents/lean-worker.md`, a Claude Code agent limited to `Bash, Read, Edit, Write, Grep, Glob`. The plugin loads it as `superpowers:lean-worker`, so it works out of the box. Because it carries no MCP or other tool schemas, a dispatched subagent's first turn costs about 6.5K tokens instead of about 45K for `general-purpose` (two reps each, same task, Sonnet subagents). A subagent-driven run dispatches at least two subagents per task, so the saving repeats on every dispatch.
+
+No skill text changed. A 10-run micro-test (5 original text, 5 with an edited dispatch line) picked `superpowers:lean-worker` 10 out of 10 times, so the agent's description alone steers the controller and the edit was dropped. Other harnesses ignore `agents/`. Do not add MCP tools to its `tools:` list: in a headless test, mixing `--tools` with MCP servers loaded every MCP schema eagerly (833K tokens).

@@ -310,6 +310,13 @@ Micro-tests verify wording; they do not replace pressure scenarios for disciplin
 - Plugging holes systematically
 - Meta-testing techniques
 
+## Eval Cases
+
+Every new or edited skill leaves behind `cases.yaml`: should-trigger and
+near-miss prompts, plus objective checks. After REFACTOR, read
+[references/evals.md](references/evals.md) for where the file goes, its
+format, the one-call smoke check, and what full verification needs.
+
 ## Anti-Patterns
 
 ### ❌ Narrative Example
@@ -386,6 +393,11 @@ Deploying untested skills = deploying untested code. It's a violation of quality
 - [ ] Evaluate the audit's findings yourself. Fix the ones that hold up, using the audit's own fix path or another skill that fits, such as `writing-skills` itself for wording changes
 - [ ] Re-run the tests from the GREEN phase after any fix that changes behavior-shaping wording
 - [ ] If no such skill is available, skip this step and say so in your report
+
+**Eval cases (see references/evals.md):**
+- [ ] Write or update `cases.yaml`
+- [ ] Run the trigger smoke check and report passed, failed or skipped
+- [ ] After a description or body change, tell your human partner that full verification is due and has not been run
 
 **Deployment:**
 - [ ] Commit skill to git and push to your fork (if configured)

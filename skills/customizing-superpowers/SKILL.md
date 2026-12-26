@@ -25,7 +25,12 @@ separate periodic-merge task, not a customization.
    ```
 2. Branch: `custom/feature/<description>`, cut from `custom/main`.
 3. Make the change.
-4. Add a dated entry to `CUSTOM.md` under `## Customizations`:
+4. Bump the fork version: `bash scripts/bump-version.sh --custom` (needs `jq`
+   and `yq`). `claude plugin update` refreshes an installed plugin only when
+   its version string changes, so without this bump sessions keep the old
+   cached copy and never see the change. Commit the bump with the change;
+   Track 2 never carries it.
+5. Add a dated entry to `CUSTOM.md` under `## Customizations`:
    ```markdown
    ### YYYY-MM-DD — <Title>
 
@@ -33,14 +38,14 @@ separate periodic-merge task, not a customization.
    ```
    The date is required on every entry — use the date you're landing the
    change, not the date you thought of it.
-5. Decide whether you need `docs/overlay/<description>.md`: write one only
+6. Decide whether you need `docs/overlay/<description>.md`: write one only
    if the change **edits existing upstream file content** (a skill, prompt,
    or script upstream also ships). Its job is to survive
    `git rebase <upstream> custom/main` — record what changed file-by-file and
    how to reapply each hunk by hand if the rebase conflicts. Skip it for
    purely additive new files (a new skill, a new script) — upstream has no
    such file, so a rebase can't conflict with it.
-6. Commit, push, open a PR against `custom/main` (never `main`). Ask your
+7. Commit, push, open a PR against `custom/main` (never `main`). Ask your
    human partner to review and merge.
 
 ## Track 2 — sync the doc entry to main
@@ -69,13 +74,16 @@ Only after Track 1 is merged into `custom/main`.
 | Base branch | `custom/main` | `main` |
 | Feature branch | `custom/feature/<description>` | `feature/<description>` |
 | PR target | `custom/main` | `main` |
-| Files changed | the real change + `CUSTOM.md` | `CUSTOM.md` only |
+| Files changed | the real change + version bump + `CUSTOM.md` | `CUSTOM.md` only |
 | When | first | after Track 1's PR merges |
 
 ## Common mistakes
 
 - Branching off a stale local `main`/`custom/main` — fetch and pull first.
 - Missing the date on a `CUSTOM.md` entry.
+- Forgetting the version bump: the change merges but installed plugins keep
+  the old cache. After checking, run `claude plugin update` and confirm the
+  new file exists under `~/.claude/plugins/cache/`.
 - Letting the real change leak into the Track 2 commit — check
   `git status`/`git diff --stat --cached` before committing; only
   `CUSTOM.md` should appear.

@@ -5,6 +5,7 @@
 #
 # Usage:
 #   bump-version.sh <new-version>   Bump all declared files to new version
+#   bump-version.sh --custom        Fork revision: 7.0.2 -> 7.0.2-1 -> 7.0.2-2
 #   bump-version.sh --check         Report current versions (detect drift)
 #   bump-version.sh --audit         Check + grep repo for old version strings
 #
@@ -230,7 +231,7 @@ cmd_bump() {
 
   # Validate semver-ish format
   if ! echo "$new_version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+'; then
-    echo "error: '$new_version' doesn't look like a version (expected X.Y.Z)" >&2
+    echo "error: '$new_version' doesn't look like a version (expected X.Y.Z or X.Y.Z-N)" >&2
     exit 1
   fi
 
@@ -257,6 +258,26 @@ cmd_bump() {
   cmd_audit
 }
 
+# Fork revision. Claude Code refreshes an installed plugin only when its
+# version string changes, so each customization needs a new string. Keep the
+# upstream X.Y.Z and count fork revisions after it: 7.0.2 -> 7.0.2-1 -> 7.0.2-2.
+# After a merge from upstream the files read X.Y.Z again, and this starts at -1.
+cmd_custom() {
+  local first_path first_field current
+  IFS=$'\t' read -r first_path first_field < <(declared_files | head -1)
+  cmd_check >/dev/null || {
+    echo "error: declared files are out of sync; run --check and fix the drift first" >&2
+    exit 1
+  }
+  current=$(read_manifest_field "$REPO_ROOT/$first_path" "$first_field")
+
+  if [[ ! "$current" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-([0-9]+))?$ ]]; then
+    echo "error: '$current' is not X.Y.Z or X.Y.Z-N; pass an explicit version instead" >&2
+    exit 1
+  fi
+  cmd_bump "${BASH_REMATCH[1]}-$(( ${BASH_REMATCH[3]:-0} + 1 ))"
+}
+
 # --- main ---
 
 case "${1:-}" in
@@ -266,10 +287,14 @@ case "${1:-}" in
   --audit)
     cmd_audit
     ;;
+  --custom)
+    cmd_custom
+    ;;
   --help|-h|"")
-    echo "Usage: bump-version.sh <new-version> | --check | --audit"
+    echo "Usage: bump-version.sh <new-version> | --custom | --check | --audit"
     echo ""
     echo "  <new-version>  Bump all declared files to the given version"
+    echo "  --custom       Add one fork revision: 7.0.2 -> 7.0.2-1 -> 7.0.2-2"
     echo "  --check        Show current versions, detect drift"
     echo "  --audit        Check + scan repo for undeclared version references"
     exit 0

@@ -86,4 +86,25 @@ if grep -q 'server.js' "$TEST_ROOT/audit-boundaries.out"; then
   fail "audit flagged 10.4.0.0 as version 4.0.0"
 fi
 
+custom_repo="$TEST_ROOT/custom"
+make_fixture "$custom_repo" $'name: superpowers\nversion: 1.2.3'
+/bin/bash "$custom_repo/scripts/bump-version.sh" --custom >/dev/null
+[[ "$(jq -r '.version' "$custom_repo/package.json")" == "1.2.3-1" ]] \
+  || fail "--custom did not start at -1"
+/bin/bash "$custom_repo/scripts/bump-version.sh" --custom >/dev/null
+[[ "$(jq -r '.version' "$custom_repo/package.json")" == "1.2.3-2" ]] \
+  || fail "--custom did not count up to -2"
+[[ "$(yq -r '.version' "$custom_repo/.hermes-plugin/plugin.yaml")" == "1.2.3-2" ]] \
+  || fail "--custom did not bump the YAML manifest"
+/bin/bash "$custom_repo/scripts/bump-version.sh" 1.2.4 >/dev/null
+/bin/bash "$custom_repo/scripts/bump-version.sh" --custom >/dev/null
+[[ "$(jq -r '.version' "$custom_repo/package.json")" == "1.2.4-1" ]] \
+  || fail "--custom did not restart at -1 after an upstream bump"
+
+drift_repo="$TEST_ROOT/custom-drift"
+make_fixture "$drift_repo" $'name: superpowers\nversion: 9.9.9'
+if /bin/bash "$drift_repo/scripts/bump-version.sh" --custom >/dev/null 2>&1; then
+  fail "--custom ran with drifted manifests"
+fi
+
 echo "Version-bump tests passed"

@@ -98,3 +98,9 @@ The change is one added checklist group in `skills/writing-skills/SKILL.md`, abo
 Adds `agents/lean-worker.md`, a Claude Code agent limited to `Bash, Read, Edit, Write, Grep, Glob`. The plugin loads it as `superpowers:lean-worker`, so it works out of the box. Because it carries no MCP or other tool schemas, a dispatched subagent's first turn costs about 6.5K tokens instead of about 45K for `general-purpose` (two reps each, same task, Sonnet subagents). A subagent-driven run dispatches at least two subagents per task, so the saving repeats on every dispatch.
 
 No skill text changed. A 10-run micro-test (5 original text, 5 with an edited dispatch line) picked `superpowers:lean-worker` 10 out of 10 times, so the agent's description alone steers the controller and the edit was dropped. Other harnesses ignore `agents/`. Do not add MCP tools to its `tools:` list: in a headless test, mixing `--tools` with MCP servers loaded every MCP schema eagerly (833K tokens).
+
+### 2026-12-19 — Fork version suffix so plugin updates refresh
+
+`claude plugin update` refreshes an installed plugin only when its version string changes. Several customizations landed on `custom/main` without a version change, so sessions kept the cached 7.0.2 copy and never loaded `superpowers:lean-worker`. The fork now keeps the upstream `X.Y.Z` and adds a revision count after it: `7.0.2-1`, `7.0.2-2`.
+
+`scripts/bump-version.sh --custom` adds one revision to all 12 declared manifests, and `customizing-superpowers` Track 1 now runs it. After a merge from upstream the manifests conflict; take upstream's `X.Y.Z` and run `--custom` again, which restarts at `-1`. Claude Code did not require a newer version: it updated from `7.0.2` to `7.0.2-1` although semver sorts the suffix lower. `main` stays an upstream mirror, so Track 2 never carries the bump.

@@ -104,3 +104,9 @@ No skill text changed. A 10-run micro-test (5 original text, 5 with an edited di
 `claude plugin update` refreshes an installed plugin only when its version string changes. Several customizations landed on `custom/main` without a version change, so sessions kept the cached 7.0.2 copy and never loaded `superpowers:lean-worker`. The fork now keeps the upstream `X.Y.Z` and adds a revision count after it: `7.0.2-1`, `7.0.2-2`.
 
 `scripts/bump-version.sh --custom` adds one revision to all 12 declared manifests, and `customizing-superpowers` Track 1 now runs it. After a merge from upstream the manifests conflict; take upstream's `X.Y.Z` and run `--custom` again, which restarts at `-1`. Claude Code did not require a newer version: it updated from `7.0.2` to `7.0.2-1` although semver sorts the suffix lower. `main` stays an upstream mirror, so Track 2 never carries the bump.
+
+### 2026-12-26 — Eval cases in writing-skills
+
+`writing-skills` now finishes a new or edited skill by writing `cases.yaml`: 2-3 prompts that should load the skill, 1-2 near-misses, and optional objective checks. It then asks one fresh subagent which skill it would load for the marked prompt. Full verification (repeats and a baseline, on any eval tool) stays outside authoring; the agent says it is due and does not start it. The file goes in `tests/<skill>/evals/` when the repo has `tests/`, otherwise `<skill>/evals/`. It names no vendor, model or tool, and adds no scripts or dependencies.
+
+The change is a short section and a checklist group in `skills/writing-skills/SKILL.md` plus `references/evals.md`. A micro-test with Sonnet subagents: without the change, 0 of 5 wrote a case file; with it, 5 of 5 did and met the six criteria, a further 3 reps did after the format example was changed, and five edge cases behaved as planned. The smoke check shows that a description reads as a match, not that a real session will load the skill. No full verification has been run.

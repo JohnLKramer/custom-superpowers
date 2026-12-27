@@ -10,7 +10,8 @@ data: no vendor, model or tool names, so any runner can use them.
   `tests/<skill>/evals/cases.yaml`
 - Otherwise: `<skill-dir>/evals/cases.yaml`
 
-If the file exists, update its cases in place.
+If the file exists, update its cases in place. Keep exactly one `smoke: true`;
+move it if you remove that case.
 
 ## Format
 
@@ -44,9 +45,10 @@ words or setting with a real trigger but calls for something else.
    sibling skills, plus the smoke case's prompt. Ask which one it would load,
    or none. Do not tell it which answer you expect.
 2. Apply `checks` to the GREEN runs that used the same prompts.
-3. Report the result. A different pick is a failure: fix the description and
-   rerun, keeping the prompt as written. With no subagent tool, report the
-   smoke as **skipped**.
+3. Report the result. Picking a sibling or no skill is a failure: fix the
+   description and rerun, keeping the prompt as written. With no subagent tool,
+   report the smoke as **skipped**. With no sibling skill, report a pass as
+   **weak**: nothing competed for the prompt.
 
 The smoke shows the description reads as a match. It does not show that a real
 session will load the skill, so say that in the report.
@@ -61,7 +63,8 @@ Any runner will do if it:
 
 - runs every case in real, fresh sessions with the skill installed
 - repeats each case (at least 3 times) and reports pass rates
-- compares with a baseline: the previous version of the skill, or no skill
+- compares with a baseline: the previous version of the skill, or no skill for
+  a new one
 - counts runs it could not judge separately from passes
 
 On request, translate `cases.yaml` into the format of whatever eval tool your
